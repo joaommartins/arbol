@@ -1,0 +1,50 @@
+name: Auto-merge renovate PRs
+
+# Merges a renovate PR only after its CI run finishes successfully.
+# This is a workflow_run trigger because a pull_request workflow cannot observe
+# the completion of another workflow (and therefore cannot gate a merge on it).
+on:
+  workflow_run:
+    workflows:
+      - Continuous integration
+    types:
+      - completed
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  merge:
+    # Only same-repo renovate branches, only pull requests, only green CI.
+    # Forks are excluded because workflow_run runs with a write token.
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'renovate/') &&
+      github.event.workflow_run.pull_requests[0] != null
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+
+          state=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json state --jq .state)
+          if [ "$state" != "OPEN" ]; then
+            echo "PR #$PR_NUMBER is $state; nothing to merge."
+            exit 0
+          fi
+
+          # Never act on a stale CI result: the PR may have received a newer commit.
+          head=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json headRefOid --jq .headRefOid)
+          if [ "$head" != "$HEAD_SHA" ]; then
+            echo "PR #$PR_NUMBER head is $head but CI ran on $HEAD_SHA; skipping stale result."
+            exit 0
+          fi
+
+          gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --merge
