@@ -33,8 +33,8 @@ fn query_captures_function_names_deterministically() {
         .iter()
         .flat_map(|c| c.captures.iter().map(|k| k.text.clone()))
         .collect();
-    assert!(caps.contains(&"alpha".to_string()));
-    assert!(caps.contains(&"beta".to_string()));
+    assert!(caps.iter().any(|c| c == "alpha"));
+    assert!(caps.iter().any(|c| c == "beta"));
 }
 
 #[test]
