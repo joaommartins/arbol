@@ -106,7 +106,7 @@ fn collect_nodes(node: Node, src: &str, with_source: bool, max_depth: usize, dep
         end_byte: node.end_byte() as u32,
         start_line: start.row as u32,
         end_line: end.row as u32,
-        child_count: node.child_count() as u32,
+        child_count: node.child_count(),
         text,
     });
     for child in node.children(&mut node.walk()) {
