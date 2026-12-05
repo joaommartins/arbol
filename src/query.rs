@@ -65,7 +65,7 @@ pub fn execute_query(
             let mut out = Vec::new();
             let mut matches = cursor.matches(&ts_query, root_node, src.as_bytes());
             while let Some(m) = matches.next() {
-                for cap in m.captures.iter() {
+                for cap in m.captures().iter() {
                     let node = cap.node;
                     let pos = node.start_position();
                     let text = match node.utf8_text(src.as_bytes()) {
