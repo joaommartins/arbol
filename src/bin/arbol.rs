@@ -6,6 +6,7 @@ use rayon::prelude::*;
 
 #[derive(Parser, Debug)]
 #[command(
+    version,
     about = "Tree-sitter based Rust workspace explorer",
     subcommand_required = false,
     arg_required_else_help = false
