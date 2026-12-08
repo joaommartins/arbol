@@ -79,5 +79,5 @@ jobs:
 
       - name: Verify binary exists
         run: |
-          ls -lh target/release/imposer
-          ./target/release/imposer --version
+          ls -lh target/release/arbol
+          ./target/release/arbol --version
