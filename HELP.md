@@ -29,6 +29,7 @@ Tree-sitter based Rust workspace explorer
 
 * `--include-tests` — Include tests & benches
 * `--verbose` — Emit tracing debug
+* `--skip-dir <DIR>` — One or more directory paths to skip (relative to root or absolute). Repeat flag to add multiple
 * `--markdown-help` — Emit markdown help to stdout (or to HELP.md with --help-output <path>)
 * `--help-output <HELP_OUTPUT>` — Output path for markdown help (defaults to stdout if omitted)
 
